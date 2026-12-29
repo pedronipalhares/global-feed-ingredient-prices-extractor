@@ -1,0 +1,27 @@
+{
+  "name": "Global · Feed ingredient prices",
+  "hosts": [
+    "api.imf.org",
+    "estadisticas.bcrp.gob.pe",
+    "thedocs.worldbank.org",
+    "www.worldbank.org"
+  ],
+  "credentials": [],
+  "steps": [
+    {
+      "name": "global_feed_ingredient_prices",
+      "args": [],
+      "env": {},
+      "credentials": [],
+      "outputs": {
+        "datasets": [
+          "GLOBAL_FEED_INGREDIENT_PRICES_MONTHLY.csv"
+        ],
+        "assets": []
+      },
+      "required": [
+        "GLOBAL_FEED_INGREDIENT_PRICES_MONTHLY.csv"
+      ]
+    }
+  ]
+}
