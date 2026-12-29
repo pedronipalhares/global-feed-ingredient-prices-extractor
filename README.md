@@ -1,39 +1,75 @@
 # Global · Feed ingredient prices
 
-Crops and inputs · Python data pipeline for equity research
+Compare protein meals, oils and grains as feed inputs. Match currency and physical units before constructing an ingredient basket.
 
-**Research use** — Compare like periods within the crop year. Track revisions separately from new observations when assessing volumes, input costs and producer returns.
+**Crops and inputs** · Python 3.11 · [Portfolio index](https://github.com/pedronipalhares/equity-research-data)
 
-**Sources** — `api.imf.org`, `estadisticas.bcrp.gob.pe`, `thedocs.worldbank.org`, `www.worldbank.org`
+> **Download verified** · The live run produced 1 local file(s) and passed the runner’s output checks. This confirms retrieval at test time. It does not establish that every historical period is complete.
 
-## Run locally
+## Data and method
 
-Use Python 3.11 from the repository root.
+**Source** — `api.imf.org`, `estadisticas.bcrp.gob.pe`, `thedocs.worldbank.org`, `www.worldbank.org`
+
+1. [global_feed_ingredient_prices](extractors/global_feed_ingredient_prices.py) → `GLOBAL_FEED_INGREDIENT_PRICES_MONTHLY.csv`.
+
+**Implementation guide** — [`fetch_world_bank()`](extractors/global_feed_ingredient_prices.py#L131) · [`fetch_imf()`](extractors/global_feed_ingredient_prices.py#L157) · [`fetch_bcrp()`](extractors/global_feed_ingredient_prices.py#L178) · [`fetch_data()`](extractors/global_feed_ingredient_prices.py#L197) · [`save_to_csv()`](extractors/global_feed_ingredient_prices.py#L205) · [`extract()`](extractors/global_feed_ingredient_prices.py#L211) · [`run()`](extractors/global_feed_ingredient_prices.py#L217)
+
+## Installation
+
+Use an isolated environment. The commands below use macOS or Linux.
 
 ```sh
+git clone https://github.com/pedronipalhares/global-feed-ingredient-prices-extractor.git
+cd global-feed-ingredient-prices-extractor
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m unittest -v
 ```
 
-No API key is configured for this source.
+## Access and configuration
+
+The code does not require an API key. Access remains subject to the source provider’s terms and availability.
+
+## Run and verify
 
 ```sh
+python -m unittest -v
 python run.py --check
 python run.py
 ```
 
-The first command prints the download plan without making requests. The second runs `global_feed_ingredient_prices.py`. It checks for populated files and reports how many were written. A first run may need to backfill historical data.
+The tests load the source modules with outbound connections disabled and check local file writes, empty results, path containment and log redaction. The second command prints the [execution plan](source.json) without downloading data. The final command runs the pipeline.
 
-## Output
+## Outputs
 
-Tables go to `datasets/` and maps to `assets/`. The list below includes selected columns where available. Some files depend on source coverage.
+Look under `datasets/`. The runner checks for populated files and reports how many were written during this run. A prior file can remain available when the source has no update. Check observation dates before using it.
 
-- `GLOBAL_FEED_INGREDIENT_PRICES_MONTHLY.csv` — date, Commodity, Spec, Source, Source_Code, Unit, Value
+| File or pattern | Fields and units |
+| --- | --- |
+| `GLOBAL_FEED_INGREDIENT_PRICES_MONTHLY.csv` | `date`, `Commodity`, `Spec`, `Source`, `Source_Code`, `Unit`, `Value` · USD/t |
 
-## Reproducibility
+## Inspect a result
 
-Review the [source code](extractors/global_feed_ingredient_prices.py) for transformations and the [download plan](source.json) for required files. Preserve a dated local copy when comparing vintages. Source revisions can change prior periods. Generated files, caches and credentials are excluded from Git. Check the provider’s terms before redistributing data.
+Run this from the repository root after a successful refresh.
 
-[Explore the research data portfolio](https://github.com/pedronipalhares/equity-research-data)
+```python
+from pathlib import Path
+
+import pandas as pd
+
+files = sorted(Path("datasets").glob("GLOBAL_FEED_INGREDIENT_PRICES_MONTHLY.csv"))
+if not files:
+    raise FileNotFoundError("Check the download summary and available products.")
+frame = pd.read_csv(files[0], low_memory=False)
+print(files[0].name, frame.shape)
+print(frame.columns.tolist())
+print(frame.tail(5).to_string(index=False))
+```
+
+## Troubleshooting and reproducibility
+
+- **Access error** — Check the provider’s availability and your access rights. For HTTP 429, wait before retrying. Keep certificate verification enabled.
+- **Empty or changed output** — Compare the source release with the expected fields above. Review the parser before filling gaps or treating missing values as zero.
+- **Revision history** — Archive dated copies outside Git and record the retrieval date and source release. Re-running the same query can revise prior periods.
+
+The repository tracks code and declared reference files. Credentials, local inputs, downloaded data, logs and virtual environments stay out of Git. Review the original provider’s terms before sharing derived data.
